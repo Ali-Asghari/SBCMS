@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBCMS - Snooker &amp; Billiard Club</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main id="login-view" class="login-view">
+      <section class="login-card">
+        <div class="brand-mark">S</div>
+        <p class="eyebrow">Club management system</p>
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to manage tables, sessions, and staff.</p>
+        <form id="login-form" class="form-stack">
+          <label>Username<input id="username" name="username" autocomplete="username" required></label>
+          <label>Password<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="primary" type="submit">Sign in</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+
+    <div id="app-view" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark small">S</span><strong>SBCMS</strong></div>
+        <nav>
+          <button class="nav-link active" data-view="dashboard">Dashboard</button>
+          <button class="nav-link" data-view="tables">Tables</button>
+          <button class="nav-link" data-view="sessions">Sessions</button>
+          <button class="nav-link" data-view="staff">Staff</button>
+        </nav>
+        <button id="logout-button" class="logout">Sign out</button>
+      </aside>
+
+      <div class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Snooker &amp; billiard club</p>
+            <h2 id="page-title">Dashboard</h2>
+          </div>
+          <button id="refresh-button" class="secondary">Refresh</button>
+        </header>
+
+        <section id="dashboard-section" class="view-section">
+          <div class="stats-grid">
+            <article class="stat"><span>Total tables</span><strong id="stat-total">0</strong></article>
+            <article class="stat available"><span>Available</span><strong id="stat-available">0</strong></article>
+            <article class="stat occupied"><span>Occupied</span><strong id="stat-occupied">0</strong></article>
+            <article class="stat"><span>Active staff</span><strong id="stat-staff">0</strong></article>
+            <article class="stat"><span>Active sessions</span><strong id="stat-sessions">0</strong></article>
+            <article class="stat revenue"><span>Today's revenue</span><strong id="stat-revenue">0</strong></article>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Table overview</h3><p>Current availability and session status.</p></div></div>
+            <div id="dashboard-tables" class="table-grid"></div>
+          </div>
+        </section>
+
+        <section id="tables-section" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-heading">
+              <div><h3>Table management</h3><p>Add or review club tables.</p></div>
+              <button id="open-table-dialog" class="primary">Add table</button>
+            </div>
+            <div id="tables-grid" class="table-grid"></div>
+          </div>
+        </section>
+
+        <section id="sessions-section" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-heading">
+              <div><h3>Session management</h3><p>Start and close table sessions.</p></div>
+              <button id="open-session-dialog" class="primary">Start session</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Table</th><th>Staff</th><th>Started</th><th>Status</th><th>Duration</th><th>Total</th><th>Action</th></tr></thead><tbody id="sessions-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="staff-section" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-heading">
+              <div><h3>Staff management</h3><p>Maintain club staff and shifts.</p></div>
+              <button id="open-staff-dialog" class="primary">Add staff</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Role</th><th>Shift</th><th>Status</th></tr></thead><tbody id="staff-body"></tbody></table></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="table-dialog">
+      <form id="table-form" class="dialog-form">
+        <h3>Add a table</h3>
+        <label>Table number<input name="tableNumber" type="number" min="1" required></label>
+        <label>Table name<input name="tableName" maxlength="80" required></label>
+        <label>Type<select name="tableType"><option>SNOOKER</option><option>BILLIARDS</option></select></label>
+        <label>Hourly rate<input name="hourlyRate" type="number" min="0.01" step="0.01" required></label>
+        <div class="dialog-actions"><button type="button" class="secondary close-dialog">Cancel</button><button class="primary" type="submit">Create</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="staff-dialog">
+      <form id="staff-form" class="dialog-form">
+        <h3>Add staff</h3>
+        <label>Staff code<input name="staffCode" maxlength="30" required></label>
+        <label>Full name<input name="fullName" maxlength="100" required></label>
+        <label>Phone<input name="phone" maxlength="30" required></label>
+        <label>Email<input name="email" type="email" maxlength="150"></label>
+        <label>Role<select name="role"><option>ATTENDANT</option><option>MANAGER</option><option>RECEPTIONIST</option><option>CLEANER</option><option>OTHER</option></select></label>
+        <label>Shift<select name="shift"><option>FLEXIBLE</option><option>MORNING</option><option>EVENING</option><option>NIGHT</option></select></label>
+        <div class="dialog-actions"><button type="button" class="secondary close-dialog">Cancel</button><button class="primary" type="submit">Create</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="session-dialog">
+      <form id="session-form" class="dialog-form">
+        <h3>Start table session</h3>
+        <label>Table<select name="tableId" id="session-table" required></select></label>
+        <label>Staff<select name="staffId" id="session-staff" required></select></label>
+        <label>Hourly rate<input name="hourlyRate" id="session-rate" type="number" min="0.01" step="0.01" required></label>
+        <label>Notes<textarea name="notes" maxlength="500"></textarea></label>
+        <div class="dialog-actions"><button type="button" class="secondary close-dialog">Cancel</button><button class="primary" type="submit">Start</button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
